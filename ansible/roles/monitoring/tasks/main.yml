@@ -1,0 +1,57 @@
+- name: install prerequisites
+  apt:
+    name: [gnupg, wget, apt-transport-https, software-properties-common]
+    state: present
+    update_cache: true
+
+- name: add Grafana GPG key
+  shell: >
+    wget -qO- https://apt.grafana.com/gpg.key |
+    gpg --dearmor -o /usr/share/keyrings/grafana-archive-keyring.gpg
+  args:
+    creates: /usr/share/keyrings/grafana-archive-keyring.gpg
+
+- name: add Grafana apt repo
+  apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/grafana-archive-keyring.gpg] https://apt.grafana.com stable main"
+    filename: grafana
+    state: present
+
+- name: install grafana, loki, prometheus
+  apt:
+    name: [grafana, loki, prometheus]
+    update_cache: true
+    state: present
+
+
+
+- name: enable and start services
+  systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - grafana-server
+    - loki
+    - prometheus
+
+- name: create systemd override dir for grafana-server and prometheus
+  file:
+    path: "/etc/systemd/system/{{ item }}.service.d"
+    state: directory
+    mode: "0755"
+  loop:
+    - grafana-server
+    - prometheus
+
+- name: relax mount/user-namespace hardening unsupported in unprivileged non-nested LXC
+  template:
+    src: systemd-hardening-override.conf.j2
+    dest: "/etc/systemd/system/{{ item }}.service.d/override.conf"
+  loop:
+    - grafana-server
+    - prometheus
+  notify:
+    - reload systemd
+    - reset failed monitoring units
+    - restart monitoring services

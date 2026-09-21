@@ -1,11 +1,11 @@
 
-resource "proxmox_virtual_environment_container" "vault" {
+resource "proxmox_virtual_environment_container" "monitoring" {
   node_name    = "pve"
   unprivileged = true
   started      = true
 
   initialization {
-    hostname = "vault"
+    hostname = "monitoring"
 
     dns {
       servers = ["8.8.8.8"]
@@ -13,7 +13,7 @@ resource "proxmox_virtual_environment_container" "vault" {
 
     ip_config {
       ipv4 {
-        address = "192.168.1.61/24"
+        address = "192.168.1.63/24"
         gateway = "192.168.1.1"
       }
     }
@@ -21,7 +21,7 @@ resource "proxmox_virtual_environment_container" "vault" {
       keys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM6zSD9zTOD11DJyHo59fSJiw4oVEZG99gWKo5Pobehb ansible-homelab"]
     }
 
-  }
+  } 
 
   network_interface {
     name   = "eth0"
@@ -30,15 +30,15 @@ resource "proxmox_virtual_environment_container" "vault" {
 
   disk {
     datastore_id = "local-lvm"
-    size         = 16
+    size         = 20
   }
 
   cpu {
-    cores = 1
+    cores = 3
   }
 
   memory {
-    dedicated = 1024
+    dedicated = 4096
   }
 
   operating_system {

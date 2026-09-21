@@ -1,0 +1,18 @@
+- name: reload systemd
+  systemd:
+    daemon_reload: true
+
+- name: reset failed monitoring units
+  command: systemctl reset-failed grafana-server prometheus
+
+- name: restart monitoring services
+  systemd:
+    name: "{{ item }}"
+    state: restarted
+    enabled: true
+  loop:
+    - grafana-server
+    - prometheus
+
+
+##### They are used one by one 

@@ -1,0 +1,53 @@
+- name: install prerequisites
+  apt:
+    name: [gnupg, wget]
+    state: present
+    update_cache: true
+
+- name: ensure keyrings dir exists
+  file:
+    path: /usr/share/keyrings
+    state: directory
+    mode: "0755"
+
+- name: add HashiCorp GPG key
+  shell: >
+    wget -qO- https://apt.releases.hashicorp.com/gpg |
+    gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+  args:
+    creates: /usr/share/keyrings/hashicorp-archive-keyring.gpg
+
+- name: add HashiCorp apt repo
+  apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com {{ ansible_distribution_release }} main"
+    filename: hashicorp
+    state: present
+
+- name: install vault
+  apt:
+    name: vault
+    update_cache: true
+    state: present
+
+- name: write vault config
+  template:
+    src: vault.hcl.j2
+    dest: /etc/vault.d/vault.hcl
+    owner: vault
+    group: vault
+    mode: "0640"
+  notify: restart vault
+
+- name: ensure vault data dir exists
+  file:
+    path: /opt/vault/data
+    state: directory
+    owner: vault
+    group: vault
+    mode: "0750"
+
+- name: enable and start vault service
+  systemd:
+    name: vault
+    enabled: true
+    state: started
