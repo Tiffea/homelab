@@ -2,3 +2,7 @@
 .terraform/
 .terraform.lock.hcl
 *.tfstate*
+
+
+Notes
+Notes/*
