@@ -1,0 +1,20 @@
+- hosts: monitoring
+  roles:
+    - monitoring
+
+- hosts: vault
+  roles:
+    - vault
+
+- hosts: gateway
+  vars_prompt:
+    - name: tailscale_authkey
+      prompt: "Tailscale auth key (vault kv get -field=authkey secret/tailscale, или Tailscale admin console)"
+      private: true
+  roles:
+    - gateway
+
+- hosts: all
+  become: true
+  roles:
+   - common

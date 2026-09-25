@@ -1,11 +1,16 @@
 
-resource "proxmox_virtual_environment_container" "monitoring" {
+resource "proxmox_virtual_environment_container" "gateway" {
   node_name    = "pve"
   unprivileged = true
   started      = true
 
+  lifecycle {
+    ignore_changes = [device_passthrough]
+  }
+
+  
   initialization {
-    hostname = "monitoring"
+    hostname = "gateway"
 
     dns {
       servers = ["8.8.8.8"]
@@ -13,7 +18,7 @@ resource "proxmox_virtual_environment_container" "monitoring" {
 
     ip_config {
       ipv4 {
-        address = "192.168.1.63/24"
+        address = "192.168.1.64/24"
         gateway = "192.168.1.1"
       }
     }
@@ -22,6 +27,10 @@ resource "proxmox_virtual_environment_container" "monitoring" {
     }
 
   } 
+  
+  features {
+    nesting = true
+  }
 
   network_interface {
     name   = "eth0"
@@ -34,11 +43,11 @@ resource "proxmox_virtual_environment_container" "monitoring" {
   }
 
   cpu {
-    cores = 3
+    cores = 2
   }
 
   memory {
-    dedicated = 4096
+    dedicated = 2048
   }
 
   operating_system {

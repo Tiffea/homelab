@@ -1,0 +1,86 @@
+- name: install docker prerequisites
+  apt:
+    name: [ca-certificates, curl, gnupg]
+    state: present
+    update_cache: true
+
+- name: ensure apt keyrings dir exists
+  file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: add Docker GPG key
+  shell: >
+    curl -fsSL https://download.docker.com/linux/debian/gpg |
+    gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+  args:
+    creates: /etc/apt/keyrings/docker.gpg
+
+- name: add Docker apt repo
+  apt_repository:
+    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian {{ ansible_distribution_release }} stable"
+    filename: docker
+    state: present
+
+- name: install docker
+  apt:
+    name: [docker-ce, docker-ce-cli, containerd.io, docker-compose-plugin]
+    update_cache: true
+    state: present
+
+- name: enable and start docker
+  systemd:
+    name: docker
+    enabled: true
+    state: started
+
+- name: add Tailscale GPG key
+  shell: >
+    curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.noarmor.gpg |
+    tee /usr/share/keyrings/tailscale-archive-keyring.gpg > /dev/null
+  args:
+    creates: /usr/share/keyrings/tailscale-archive-keyring.gpg
+
+- name: add Tailscale apt repo
+  apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/debian bookworm main"
+    filename: tailscale
+    state: present
+
+- name: install tailscale
+  apt:
+    name: tailscale
+    update_cache: true
+    state: present
+
+- name: enable and start tailscaled
+  systemd:
+    name: tailscaled
+    enabled: true
+    state: started
+
+
+- name: join tailnet
+  command: tailscale up --authkey={{ tailscale_authkey }} --hostname=gateway
+  no_log: true
+
+- name: read tailnet DNS name
+  command: tailscale status --json
+  register: ts_status
+  changed_when: false
+
+- name: ensure tailscale-certs dir exists
+  file:
+    path: /etc/tailscale-certs
+    state: directory
+    mode: "0755"
+
+- name: issue tailscale TLS cert
+  command: >
+    tailscale cert
+    --cert-file /etc/tailscale-certs/gateway.crt
+    --key-file /etc/tailscale-certs/gateway.key
+    {{ (ts_status.stdout | from_json).Self.DNSName | trim('.') }}
+  args:
+    creates: /etc/tailscale-certs/gateway.crt

@@ -4,6 +4,12 @@
     state: present
     update_cache: true
 
+- name: install grafana, loki, prometheus
+  apt:
+    name: [grafana, loki, prometheus]
+    update_cache: true
+    state: present
+
 - name: add Grafana GPG key
   shell: >
     wget -qO- https://apt.grafana.com/gpg.key |
@@ -11,18 +17,12 @@
   args:
     creates: /usr/share/keyrings/grafana-archive-keyring.gpg
 
+
 - name: add Grafana apt repo
   apt_repository:
     repo: "deb [signed-by=/usr/share/keyrings/grafana-archive-keyring.gpg] https://apt.grafana.com stable main"
     filename: grafana
     state: present
-
-- name: install grafana, loki, prometheus
-  apt:
-    name: [grafana, loki, prometheus]
-    update_cache: true
-    state: present
-
 
 
 - name: enable and start services
@@ -55,3 +55,10 @@
     - reload systemd
     - reset failed monitoring units
     - restart monitoring services
+
+- name: add prometheus config
+  become: true
+  template:
+    src: prometheus.yaml.j2
+    dest: /etc/prometheus/prometheus.yml
+  notify: restart monitoring services

@@ -1,8 +1,0 @@
-- hosts: monitoring
-  roles:
-    - monitoring
-
-- hosts: vault
-  roles:
-    - vault
-
