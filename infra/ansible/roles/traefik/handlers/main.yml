@@ -1,0 +1,10 @@
+- name: reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true #PID 1
+#without this step, even if you changed config
+# systemd will remain old cached data
+
+- name: restart traefik
+  ansible.builtin.systemd:
+    name: traefik
+    state: restarted

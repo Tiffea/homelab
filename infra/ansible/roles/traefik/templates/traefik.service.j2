@@ -1,0 +1,19 @@
+[Unit]
+Description=Traefik reverse proxy
+After=network.target
+# first check if net is up
+
+[Service]
+Type=simple
+User=traefik
+Group=traefik
+ExecStart=/usr/local/bin/traefik --configfile=/etc/traefik/traefik.yml
+Restart=on-failure
+NoNewPrivileges=true
+# secure way to avoid right escalation
+
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+#linux systemd permission to use privileged ports
+
+[Install]
+WantedBy=multi-user.target

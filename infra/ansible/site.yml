@@ -13,6 +13,7 @@
       private: true
   roles:
     - gateway
+    - traefik
 
 - hosts: all
   become: true

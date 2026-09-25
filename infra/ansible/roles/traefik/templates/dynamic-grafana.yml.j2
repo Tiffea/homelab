@@ -1,0 +1,18 @@
+http:
+  routers:
+    grafana:
+      rule: "PathPrefix(`/grafana`)"
+      entryPoints:
+        - web
+      service: grafana
+
+  services:
+    grafana:
+      loadBalancer:
+        servers:
+          - url: "http://{{ monitoring_host_ip }}:3000"
+
+# for router.grafana => set entrypoint as web""
+# 1. router check way and redirect
+# 2. services gives real address
+# traefik swap this route for you

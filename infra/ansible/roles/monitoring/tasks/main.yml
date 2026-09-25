@@ -4,6 +4,13 @@
     state: present
     update_cache: true
 
+#must be before task: install grafana
+- name: add Grafana apt repo 
+  apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/grafana-archive-keyring.gpg] https://apt.grafana.com stable main"
+    filename: grafana
+    state: present
+
 - name: install grafana, loki, prometheus
   apt:
     name: [grafana, loki, prometheus]
@@ -16,14 +23,6 @@
     gpg --dearmor -o /usr/share/keyrings/grafana-archive-keyring.gpg
   args:
     creates: /usr/share/keyrings/grafana-archive-keyring.gpg
-
-
-- name: add Grafana apt repo
-  apt_repository:
-    repo: "deb [signed-by=/usr/share/keyrings/grafana-archive-keyring.gpg] https://apt.grafana.com stable main"
-    filename: grafana
-    state: present
-
 
 - name: enable and start services
   systemd:
@@ -61,4 +60,20 @@
   template:
     src: prometheus.yaml.j2
     dest: /etc/prometheus/prometheus.yml
+  notify: restart monitoring services
+
+- name: set Grafana root_url for subpath routing
+  ansible.builtin.lineinfile:
+    path: /etc/grafana/grafana.ini
+    regexp: '^;?root_url\s*='
+    line: "root_url = %(protocol)s://%(domain)s:%(http_port)s/grafana/"
+    insertafter: '^\[server\]'
+  notify: restart monitoring services
+
+- name: enable Grafana serve_from_sub_path
+  ansible.builtin.lineinfile:
+    path: /etc/grafana/grafana.ini
+    regexp: '^;?serve_from_sub_path\s*='
+    line: "serve_from_sub_path = true"
+    insertafter: '^\[server\]'
   notify: restart monitoring services
