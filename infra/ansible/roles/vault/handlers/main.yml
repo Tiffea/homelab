@@ -2,3 +2,8 @@
   systemd:
     name: vault
     state: restarted
+
+- name: reload nftables
+  systemd:
+    name: nftables
+    state: restarted

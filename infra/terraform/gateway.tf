@@ -1,5 +1,6 @@
 
 resource "proxmox_virtual_environment_container" "gateway" {
+  provider = proxmox.root_session
   node_name    = "pve"
   unprivileged = true
   started      = true
@@ -27,11 +28,6 @@ resource "proxmox_virtual_environment_container" "gateway" {
     }
 
   } 
-  
-  features {
-    nesting = true
-  }
-
   network_interface {
     name   = "eth0"
     bridge = "vmbr0"

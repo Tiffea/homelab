@@ -1,0 +1,22 @@
+http:
+  routers:
+    vault:
+      rule: "PathPrefix(`/vault`)"
+      entryPoints:
+        - websecure
+      tls: {}
+      service: vault
+      middlewares:
+        - vault-stripprefix
+
+  middlewares:
+    vault-stripprefix:
+      stripPrefix:
+        prefixes:
+          - "/vault"
+
+  services:
+    vault:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.1.61:8200"

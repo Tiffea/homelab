@@ -1,0 +1,15 @@
+http:
+  routers:
+    homepage:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - web
+        - websecure
+      service: homepage
+      tls: {}
+
+  services:
+    homepage:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homepage_host_ip }}:3000"

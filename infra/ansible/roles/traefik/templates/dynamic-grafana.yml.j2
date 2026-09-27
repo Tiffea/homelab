@@ -4,7 +4,9 @@ http:
       rule: "PathPrefix(`/grafana`)"
       entryPoints:
         - web
+        - websecure
       service: grafana
+      tls: {}
 
   services:
     grafana:

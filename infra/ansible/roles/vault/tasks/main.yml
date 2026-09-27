@@ -51,3 +51,19 @@
     name: vault
     enabled: true
     state: started
+
+- name: Deploy nftables ruleset
+  template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: '0644'
+    validate: 'nft -c -f %s'
+  notify: reload nftables
+
+- name: Ensure nftables is enabled and running
+  systemd:
+    name: nftables
+    enabled: true
+    state: started

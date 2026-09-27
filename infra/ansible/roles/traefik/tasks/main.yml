@@ -64,6 +64,39 @@
     mode: '0640'
   notify: restart traefik
 
+- name: Allow traefik group to read the Tailscale-issued cert key
+  ansible.builtin.file:
+    path: /etc/tailscale-certs/gateway.key
+    group: traefik
+    mode: '0640'
+
+- name: Deploy TLS certificate config for Traefik
+  ansible.builtin.template:
+    src: tls.yml.j2
+    dest: /etc/traefik/dynamic/tls.yml
+    owner: traefik
+    group: traefik
+    mode: '0640'
+  notify: restart traefik
+
+- name: Deploy dynamic config for - vault
+  ansible.builtin.template:
+    src: vault.yml.j2
+    dest: /etc/traefik/dynamic/vault.yml
+    owner: traefik
+    group: traefik
+    mode: '0644'
+  notify: restart traefik
+
+- name: Deploy dynamic config for - homepage
+  ansible.builtin.template:
+    src: dynamic-homepage.yml.j2
+    dest: /etc/traefik/dynamic/homepage.yml
+    owner: traefik
+    group: traefik
+    mode: '0640'
+  notify: restart traefik
+
 - name: Deploy systemd unit
   ansible.builtin.template:
     src: traefik.service.j2
