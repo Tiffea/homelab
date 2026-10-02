@@ -1,0 +1,50 @@
+- Инфраструктура:
+    - Traefik:
+        icon: traefik.png
+        href: "http://{{ gateway_host_ip }}:8080/dashboard/"
+        description: Reverse proxy
+        widget:
+          type: traefik
+          url: "http://{{ gateway_host_ip }}:8080"
+    - Proxmox:
+        icon: proxmox.png
+        href: "https://100.120.230.87:8006"
+        description: Гипервизор
+        widgets:
+          - type: proxmox
+            url: "https://{{ proxmox_host_ip }}:8006"
+            username: "root@pam!homepage"
+            password: "{{ proxmox_homepage_token }}"
+            node: pve
+          - type: customapi
+            url: "https://{{ proxmox_host_ip }}:8006/api2/json/nodes/pve/status"
+            method: GET
+            headers:
+              Authorization: "PVEAPIToken=root@pam!homepage={{ proxmox_homepage_token }}"
+            mappings:
+              - field: memory.used
+                label: RAM занято
+                format: bytes
+              - field: memory.total
+                label: RAM всего
+                format: bytes
+          - type: customapi
+            url: "https://{{ proxmox_host_ip }}:8006/api2/json/nodes/pve/storage/local-lvm/status"
+            method: GET
+            headers:
+              Authorization: "PVEAPIToken=root@pam!homepage={{ proxmox_homepage_token }}"
+            mappings:
+              - field: used
+                label: Диск занято
+                format: bytes
+              - field: total
+                label: Диск всего
+                format: bytes
+    - Grafana:
+        icon: grafana.png
+        href: "https://gateway.example-tailnet.ts.net/grafana"
+        description: Мониторинг
+    - Vault:
+        icon: vault.png
+        href: "https://gateway.example-tailnet.ts.net/vault"
+        description: Секреты

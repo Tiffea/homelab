@@ -57,10 +57,52 @@
     - /opt/homepage
     - /opt/homepage/config
 
+- name: Fetch Proxmox homepage token from Vault
+  community.hashi_vault.vault_kv2_get:
+    url: "https://gateway.example-tailnet.ts.net/vault"
+    engine_mount_point: secret
+    path: proxmox/homepage
+    auth_method: approle
+    role_id: "{{ lookup('env', 'TF_VAR_vault_role_id') }}"
+    secret_id: "{{ lookup('env', 'TF_VAR_vault_secret_id') }}"
+  delegate_to: localhost
+  become: false
+  register: _proxmox_homepage_secret
+  no_log: true
+
+- name: Set fact with Proxmox homepage token
+  ansible.builtin.set_fact:
+    proxmox_homepage_token: "{{ _proxmox_homepage_secret.data.data.token }}"
+  no_log: true
+
 - name: Deploy Homepage docker-compose file
   ansible.builtin.template:
     src: docker-compose.yml.j2
     dest: /opt/homepage/docker-compose.yml
+    mode: '0644'
+
+- name: Deploy Homepage services.yaml
+  ansible.builtin.template:
+    src: services.yaml.j2
+    dest: /opt/homepage/config/services.yaml
+    mode: '0644'
+
+- name: Deploy Homepage bookmarks.yaml
+  ansible.builtin.template:
+    src: bookmarks.yaml.j2
+    dest: /opt/homepage/config/bookmarks.yaml
+    mode: '0644'
+
+- name: Deploy Homepage settings.yaml
+  ansible.builtin.template:
+    src: settings.yaml.j2
+    dest: /opt/homepage/config/settings.yaml
+    mode: '0644'
+
+- name: Deploy Homepage widgets.yaml
+  ansible.builtin.template:
+    src: widgets.yaml.j2
+    dest: /opt/homepage/config/widgets.yaml
     mode: '0644'
 
 - name: Start Homepage container
@@ -69,3 +111,10 @@
     chdir: /opt/homepage
   register: homepage_up
   changed_when: "'Started' in homepage_up.stdout or 'Created' in homepage_up.stdout"
+
+- name: Restart Homepage container to apply new config
+  ansible.builtin.command: docker compose restart
+  args:
+    chdir: /opt/homepage
+  register: homepage_restart
+  changed_when: true

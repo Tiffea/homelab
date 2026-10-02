@@ -4,6 +4,7 @@ resource "proxmox_virtual_environment_container" "gateway" {
   node_name    = "pve"
   unprivileged = true
   started      = true
+  vm_id     = 304
 
   lifecycle {
     ignore_changes = [device_passthrough]

@@ -1,0 +1,14 @@
+http:
+  routers:
+    couchdb:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - couchdb
+      service: couchdb
+      tls: {}
+
+  services:
+    couchdb:
+      loadBalancer:
+        servers:
+          - url: "http://{{ couchdb_host_ip }}:5984"

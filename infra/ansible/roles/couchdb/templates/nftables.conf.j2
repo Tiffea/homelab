@@ -1,0 +1,22 @@
+#!/usr/sbin/nft -f
+
+flush ruleset
+#will clear all the previous rules
+
+table inet filter {
+    chain input {
+        type filter hook input priority filter; policy accept;
+
+        iifname "lo" accept
+        ip saddr {{ gateway_host_ip }} tcp dport 5984 accept
+        tcp dport 5984 drop
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy accept;
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}

@@ -3,7 +3,7 @@ resource "proxmox_virtual_environment_container" "monitoring" {
   node_name    = "pve"
   unprivileged = true
   started      = true
-
+  vm_id     = 302
   initialization {
     hostname = "monitoring"
 

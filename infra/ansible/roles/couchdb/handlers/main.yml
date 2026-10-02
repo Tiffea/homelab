@@ -1,0 +1,9 @@
+- name: restart couchdb
+  systemd:
+    name: couchdb
+    state: restarted
+
+- name: reload nftables
+  systemd:
+    name: nftables
+    state: reloaded

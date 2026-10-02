@@ -3,6 +3,7 @@ resource "proxmox_virtual_environment_container" "test" {
   node_name    = "pve"
   unprivileged = true
   started      = true
+  vm_id     = 101
 
   initialization {
     hostname = "test"
@@ -13,7 +14,7 @@ resource "proxmox_virtual_environment_container" "test" {
 
     ip_config {
       ipv4 {
-        address = "192.168.1.63/24"
+        address = "192.168.1.68/24"
         gateway = "192.168.1.1"
       }
     }

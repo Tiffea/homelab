@@ -3,6 +3,7 @@ resource "proxmox_virtual_environment_container" "vault" {
   node_name    = "pve"
   unprivileged = true
   started      = true
+  vm_id     = 301
 
   initialization {
     hostname = "vault"

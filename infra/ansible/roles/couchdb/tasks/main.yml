@@ -1,0 +1,102 @@
+- name: install prerequisites
+  apt:
+    name: [gnupg, curl, apt-transport-https, debconf-utils]
+    state: present
+    update_cache: true
+
+- name: ensure keyrings dir exists
+  file:
+    path: /usr/share/keyrings
+    state: directory
+    mode: "0755"
+
+- name: add CouchDB GPG key
+  shell: >
+    curl -fsSL https://couchdb.apache.org/repo/keys.asc |
+    gpg --dearmor -o /usr/share/keyrings/couchdb-archive-keyring.gpg
+  args:
+    creates: /usr/share/keyrings/couchdb-archive-keyring.gpg
+
+- name: add CouchDB apt repo
+  apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/couchdb-archive-keyring.gpg] https://apache.jfrog.io/artifactory/couchdb-deb/ {{ ansible_distribution_release }} main"
+    filename: couchdb
+    state: present
+
+
+
+- name: Fetch CouchDB admin credentials from Vault
+  community.hashi_vault.vault_kv2_get:
+    url: "https://gateway.example-tailnet.ts.net/vault"
+    engine_mount_point: secret
+    path: couchdb
+    auth_method: approle
+    role_id: "{{ lookup('env', 'TF_VAR_vault_role_id') }}"
+    secret_id: "{{ lookup('env', 'TF_VAR_vault_secret_id') }}"
+  delegate_to: localhost
+  #variables on my mac
+  become: false
+  register: _couchdb_secret
+  no_log: true
+
+- name: Set facts with CouchDB admin credentials
+  ansible.builtin.set_fact:
+    couchdb_admin_user: "{{ _couchdb_secret.data.data.admin_user }}"
+    couchdb_admin_password: "{{ _couchdb_secret.data.data.admin_password }}"
+    couchdb_cookie: "{{ _couchdb_secret.data.data.cookie }}"
+  no_log: true
+
+- name: Preseed CouchDB debconf answers (non-interactive install)
+  ansible.builtin.debconf:
+    name: couchdb
+    question: "{{ item.q }}"
+    value: "{{ item.v }}"
+    vtype: "{{ item.t }}"
+  loop:
+    - { q: "couchdb/mode", v: "standalone", t: "select" }
+    - { q: "couchdb/bindaddress", v: "0.0.0.0", t: "string" }
+    - { q: "couchdb/cookie", v: "{{ couchdb_cookie }}", t: "string" }
+    - { q: "couchdb/adminpass", v: "{{ couchdb_admin_password }}", t: "password" }
+    - { q: "couchdb/adminpass_again", v: "{{ couchdb_admin_password }}", t: "password" }
+  no_log: true
+
+- name: Install CouchDB (non-interactive)
+  apt:
+    name: couchdb
+    state: present
+    update_cache: true
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+
+
+
+- name: Deploy CouchDB local.d drop-in (network + CORS for LiveSync)
+  template:
+    src: livesync.ini.j2
+    dest: /opt/couchdb/etc/local.d/livesync.ini
+    owner: couchdb
+    group: couchdb
+    mode: "0640"
+  notify: restart couchdb
+
+- name: Deploy nftables ruleset
+  template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "nft -c -f %s"
+  notify: reload nftables
+
+- name: Ensure nftables is enabled and running
+  systemd:
+    name: nftables
+    enabled: true
+    state: started
+
+- name: Ensure CouchDB is enabled and running
+  systemd:
+    name: couchdb
+    enabled: true
+    state: started

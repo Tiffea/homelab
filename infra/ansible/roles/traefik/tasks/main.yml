@@ -97,6 +97,16 @@
     mode: '0640'
   notify: restart traefik
 
+#couchdb
+- name: Deploy dynamic config for couchdb
+  ansible.builtin.template:
+    src: dynamic-couchdb.yml.j2
+    dest: /etc/traefik/dynamic/couchdb.yml
+    owner: traefik
+    group: traefik
+    mode: '0640'
+  notify: restart traefik
+
 - name: Deploy systemd unit
   ansible.builtin.template:
     src: traefik.service.j2
