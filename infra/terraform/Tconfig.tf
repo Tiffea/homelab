@@ -11,14 +11,8 @@ terraform {
   }
 }
 
-provider "proxmox" {
-  endpoint  = "https://100.120.230.87:8006/"
-  api_token = ephemeral.vault_kv_secret_v2.proxmox.data["api_token"]
-  insecure  = true
-}
-
 provider "vault" {
-  address = "https://gateway.example-tailnet.ts.net/vault"
+  address = "https://gateway.example-tailnet.ts.net:8200"
   skip_child_token = true
 
   auth_login {
@@ -30,9 +24,10 @@ provider "vault" {
   }
 }
 
-ephemeral "vault_kv_secret_v2" "proxmox" {
-  mount = "secret"
-  name  = "proxmox/terraform"
+provider "proxmox" {
+  endpoint  = "https://100.120.230.87:8006/"
+  api_token = ephemeral.vault_kv_secret_v2.proxmox.data["api_token"]
+  insecure  = true
 }
 
 provider "proxmox" {
@@ -42,6 +37,13 @@ provider "proxmox" {
   password = ephemeral.vault_kv_secret_v2.proxmox_root.data["password"]
   insecure = true
 }
+
+
+ephemeral "vault_kv_secret_v2" "proxmox" {
+  mount = "secret"
+  name  = "proxmox/terraform"
+}
+
 
 ephemeral "vault_kv_secret_v2" "proxmox_root" {
   mount = "secret"

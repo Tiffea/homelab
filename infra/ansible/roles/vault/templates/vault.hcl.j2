@@ -1,15 +1,21 @@
 ui = true
 disable_mlock = true
+#secret could stay in a swap memory
+#need CAP_IPC_LOCK
+#not for production!
 
 storage "raft" {
   path    = "/opt/vault/data"
   node_id = "vault_1"
 }
+#for claster; not relevant for now
 
 listener "tcp" {
   address     = "0.0.0.0:8200"
   tls_disable = "true"
 }
+#listen from anywhere within current network
 
 api_addr     = "http://{{ inventory_hostname }}:8200"
 cluster_addr = "http://{{ inventory_hostname }}:8201"
+#inventory_hostname = name of the machine

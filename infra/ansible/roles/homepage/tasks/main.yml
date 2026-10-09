@@ -59,7 +59,7 @@
 
 - name: Fetch Proxmox homepage token from Vault
   community.hashi_vault.vault_kv2_get:
-    url: "https://gateway.example-tailnet.ts.net/vault"
+    url: "https://gateway.example-tailnet.ts.net:8200"
     engine_mount_point: secret
     path: proxmox/homepage
     auth_method: approle

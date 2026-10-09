@@ -27,7 +27,7 @@
 
 - name: Fetch CouchDB admin credentials from Vault
   community.hashi_vault.vault_kv2_get:
-    url: "https://gateway.example-tailnet.ts.net/vault"
+    url: "https://gateway.example-tailnet.ts.net:8200"
     engine_mount_point: secret
     path: couchdb
     auth_method: approle

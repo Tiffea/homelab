@@ -1,0 +1,14 @@
+http:
+  routers:
+    firefly:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - firefly
+      service: firefly
+      tls: {}
+
+  services:
+    firefly:
+      loadBalancer:
+        servers:
+          - url: "http://{{ firefly_host_ip }}:8080"

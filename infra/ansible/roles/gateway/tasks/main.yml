@@ -29,6 +29,16 @@
     enabled: true
     state: started
 
+- name: check tailnet state
+  command: tailscale status --json
+  register: ts_state
+  changed_when: false #this part don't "change" anything so no need to show me it's state after deploy
+#ts_state=output
+#
+- name: join tailnet
+  command: tailscale up --authkey={{ tailscale_authkey }} --hostname=gateway
+  when: (ts_state.stdout | from_json).BackendState != 'Running'
+  no_log: true
 
 - name: join tailnet
   command: tailscale up --authkey={{ tailscale_authkey }} --hostname=gateway

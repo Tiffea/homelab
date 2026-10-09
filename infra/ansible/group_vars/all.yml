@@ -1,15 +1,10 @@
 traefik_version: "3.7.13"
+
+
 monitoring_host_ip: "192.168.1.63"
-
 vault_host_ip: "192.168.1.61"
-#for vault.yml.j2
-
 homepage_host_ip: "192.168.1.65"
-
-
 gateway_host_ip: "192.168.1.64"
-#for nftables config
-
 proxmox_host_ip: "192.168.1.50"
 couchdb_host_ip: "192.168.1.66"
-#for traefik routing + nftables
+firefly_host_ip: "192.168.1.67"

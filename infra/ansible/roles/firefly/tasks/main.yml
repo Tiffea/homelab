@@ -1,0 +1,98 @@
+- name: Install prerequisites
+  apt:
+    name:
+      - ca-certificates
+      - curl
+    state: present
+    update_cache: true
+
+- name: Create keyring directory
+  file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+
+- name: Download Docker's GPG key
+  get_url:
+    url: https://download.docker.com/linux/debian/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: '0644'
+
+- name: Get dpkg architecture
+  command: dpkg --print-architecture
+  register: dpkg_arch
+  changed_when: false
+
+- name: Add Docker apt repository
+  apt_repository:
+    repo: "deb [arch={{ dpkg_arch.stdout }} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian {{ ansible_distribution_release }} stable"
+    state: present
+    filename: docker
+
+- name: Install Docker packages
+  apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+- name: Enable and start Docker
+  systemd:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Create Firefly app directory
+  ansible.builtin.file:
+    path: /opt/firefly
+    state: directory
+    mode: '0755'
+    #rwx for yser and read for everyone else
+
+
+
+- name: Fetch Firefly secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    url: "https://gateway.example-tailnet.ts.net:8200"
+    engine_mount_point: secret
+    path: firefly/app
+    auth_method: approle
+    role_id: "{{ lookup('env', 'TF_VAR_vault_role_id') }}"
+    secret_id: "{{ lookup('env', 'TF_VAR_vault_secret_id') }}"
+  delegate_to: localhost
+  become: false
+  register: _firefly_secret
+  no_log: true
+
+- name: Set facts with Firefly secrets
+  ansible.builtin.set_fact:
+    firefly_app_key: "{{ _firefly_secret.data.data.app_key }}"
+    firefly_db_password: "{{ _firefly_secret.data.data.DB_PASSWORD }}"
+  no_log: true
+
+- name: Deploy Firefly docker-compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/firefly/docker-compose.yml
+    mode: '0600'
+
+- name: Start Firefly containers
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: /opt/firefly
+  register: firefly_up
+  changed_when: "'Started' in firefly_up.stderr or 'Created' in firefly_up.stderr or 'Recreated' in firefly_up.stderr"
+
+- name: Wait until Firefly answers on its port
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:8080/"
+    status_code: [200, 302]
+    follow_redirects: none
+  register: firefly_health
+  until: firefly_health.status in [200, 302]
+  retries: 30
+  delay: 5

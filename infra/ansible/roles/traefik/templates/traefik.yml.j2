@@ -5,7 +5,11 @@ entryPoints:
     address: ":443"
   couchdb:
     address: ":5984"
-
+  vaultui:
+    address: ":8200"
+  firefly:
+    address: ":8081"
+    
 providers:
   file:
     directory: /etc/traefik/dynamic
@@ -19,3 +23,6 @@ api:
   dashboard: true
   insecure: true
   #not for production - no auth
+
+
+#8080 is traefik dashboard
