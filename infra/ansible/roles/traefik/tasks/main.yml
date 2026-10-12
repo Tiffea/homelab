@@ -7,7 +7,7 @@
     shell: /usr/sbin/nologin #no interactive shell
     create_home: false
 #add a trafik user to system number of groups
-#it uses non-interactive shell + doesn't have home dirrectory
+#it uses non-interactive shell + doesn't have home directory
 
 - name: Create traefik directories
   ansible.builtin.file:
@@ -117,6 +117,15 @@
   ansible.builtin.template:
     src: dynamic-firefly.yml.j2
     dest: /etc/traefik/dynamic/firefly.yml
+    owner: traefik
+    group: traefik
+    mode: '0640'
+  notify: restart traefik
+
+- name: Deploy dynamic config for - vikunja
+  ansible.builtin.template:
+    src: dynamic-vikunja.yml.j2
+    dest: /etc/traefik/dynamic/vikunja.yml
     owner: traefik
     group: traefik
     mode: '0640'

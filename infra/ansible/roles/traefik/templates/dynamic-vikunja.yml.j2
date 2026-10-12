@@ -1,0 +1,13 @@
+http:
+  routers:
+    vikunja:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - vikunja
+      service: vikunja
+      tls: {}
+  services:
+    vikunja:
+      loadBalancer:
+        servers:
+          - url: "http://{{ vikunja_host_ip }}:3456"

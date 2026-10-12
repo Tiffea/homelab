@@ -1,0 +1,104 @@
+- name: Install prerequisites
+  apt:
+    name:
+      - ca-certificates
+      - curl
+    state: present
+    update_cache: true
+
+- name: Create keyring directory
+  file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+
+- name: Download Docker's GPG key
+  get_url:
+    url: https://download.docker.com/linux/debian/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: '0644'
+
+- name: Get dpkg architecture
+  command: dpkg --print-architecture
+  register: dpkg_arch
+  changed_when: false
+
+- name: Add Docker apt repository
+  apt_repository:
+    repo: "deb [arch={{ dpkg_arch.stdout }} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian {{ ansible_distribution_release }} stable"
+    state: present
+    filename: docker
+
+- name: Install Docker packages
+  apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+- name: Enable and start Docker
+  systemd:
+    name: docker
+    enabled: true
+    state: started
+
+- name: create Vikunja directory
+  file:
+    path: /opt/vikunja
+    state: directory
+    mode: '0755'
+
+- name: create subdirectories for Vikunja
+  file:
+    path: "{{ item }}"
+    owner: '1000'
+    state: directory
+    mode: '0755'
+  loop:
+    - /opt/vikunja/files
+    - /opt/vikunja/db
+
+- name: Fetch Vikunja secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    url: "https://gateway.example-tailnet.ts.net:8200"
+    engine_mount_point: secret
+    path: vikunja/app
+    auth_method: approle
+    role_id: "{{ lookup('env', 'TF_VAR_vault_role_id') }}"
+    secret_id: "{{ lookup('env', 'TF_VAR_vault_secret_id') }}"
+  delegate_to: localhost
+  become: false #sudo requires password on local machime (no need)
+  register: _vikunja_secret
+  no_log: true
+
+- name: Set facts with Vikunja secret
+  ansible.builtin.set_fact:
+    vikunja_service_secret: "{{ _vikunja_secret.data.data.service_secret }}"
+  no_log: true
+
+- name: Deploy Vikunja docker-compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/vikunja/docker-compose.yml
+    mode: '0600'
+
+- name: Start Vikunja container
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: /opt/vikunja #dir to start
+  register: vikunja_up
+  changed_when: "'Started' in vikunja_up.stderr or 'Created' in vikunja_up.stderr or 'Recreated' in vikunja_up.stderr"
+
+- name: Wait until Vikunja answers on its port
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:3456/"
+    status_code: [200, 302]
+    follow_redirects: none
+  register: vikunja_health
+  until: vikunja_health.status in [200, 302]
+  retries: 30
+  delay: 5

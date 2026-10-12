@@ -1,0 +1,22 @@
+services:
+  vikunja:
+    image: vikunja/vikunja:2.7.0
+    restart: always
+    ports:
+      - "3456:3456"
+    volumes:
+      - ./files:/app/vikunja/files
+      - ./db:/app/vikunja/db
+    environment:
+      VIKUNJA_SERVICE_SECRET: "{{ vikunja_service_secret }}"
+      VIKUNJA_SERVICE_PUBLICURL: "https://gateway.example-tailnet.ts.net:8082"
+      VIKUNJA_DATABASE_TYPE: "sqlite"
+      VIKUNJA_DATABASE_PATH: /app/vikunja/db/vikunja.db
+
+
+
+# я решил пока оставить sqlite как бд. Пока я один так проше.
+# volume есть для файлов и для бд. Их реальное местоположение на сервере opt/vikunja/*
+# 
+# vikunja.db - path ищет этот файл или создает его в месте указаным от корня в VIKUNJA_DATABASE_PATH
+# ведет к db - смонтированной папке в на сервере
