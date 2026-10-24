@@ -3,4 +3,5 @@
 .terraform.lock.hcl
 *.tfstate*
 
-
+.vscode
+.vscode/*

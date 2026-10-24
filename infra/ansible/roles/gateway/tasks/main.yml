@@ -40,10 +40,6 @@
   when: (ts_state.stdout | from_json).BackendState != 'Running'
   no_log: true
 
-- name: join tailnet
-  command: tailscale up --authkey={{ tailscale_authkey }} --hostname=gateway
-  no_log: true
-
 - name: read tailnet DNS name
   command: tailscale status --json
   register: ts_status
@@ -63,3 +59,5 @@
     {{ (ts_status.stdout | from_json).Self.DNSName | trim('.') }}
   args:
     creates: /etc/tailscale-certs/gateway.crt
+
+- import_tasks: healthcheck.yml

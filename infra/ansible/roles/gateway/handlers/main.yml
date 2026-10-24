@@ -1,0 +1,5 @@
+- name: restart healthcheck timer
+  systemd:
+    name: healthcheck.timer
+    state: restarted
+    daemon_reload: true

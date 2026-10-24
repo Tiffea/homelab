@@ -1,0 +1,9 @@
+[Unit]
+Description=Send heartbeat to Healthchecks.io
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/healthcheck.env
+ExecStart=/usr/bin/curl --fail --silent --show-error --retry 3 --max-time 10 ${HEALTHCHECK_URL}
