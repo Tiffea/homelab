@@ -1,5 +1,5 @@
 
-
+###### backup #######
 - name: check whether nightly backup already exists
   command: pvesh get /cluster/backup --output-format json
   register: backup_jobs
@@ -20,12 +20,7 @@
 - name: assert that nightly is created
   assert:
     that: "'nightly' in all_backups.stdout"
-
-#первый таск проверяет есть ли nightly (имя backup таска)
-# если "не находит" (как это дать понять ансибл) тогда:
-#создает nightly backup
-# проверяет что он создался (через grep )
-
+    
 
 - name: Fetch telegram bot secret from Vault
   community.hashi_vault.vault_kv2_get:
@@ -105,3 +100,28 @@
 - name: assert that "backup-to-telegram" matcher is created
   assert:
     that: "'backup-to-telegram' in (matchers_after.stdout | from_json | map(attribute='name') | list)"
+
+######### ip forwarding ########
+
+- name: enable ip forwarding permanently
+  copy:
+    content: |
+      net.ipv4.ip_forward = 1
+      net.ipv6.conf.all.forwarding = 1
+    dest: /etc/sysctl.d/99-tailscale.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: apply sysctl settings
+
+- name: apply handlers now
+  meta: flush_handlers
+
+- name: read ip_forward value
+  command: cat /proc/sys/net/ipv4/ip_forward
+  register: ip_forward_value
+  changed_when: false
+
+- name: assert that ip_forward is enabled
+  assert:
+    that: ip_forward_value.stdout == "1"
