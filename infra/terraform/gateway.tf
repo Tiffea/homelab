@@ -9,7 +9,7 @@ resource "proxmox_virtual_environment_container" "gateway" {
   lifecycle {
     ignore_changes = [device_passthrough]
   }
-
+  #for ???
   
   initialization {
     hostname = "gateway"

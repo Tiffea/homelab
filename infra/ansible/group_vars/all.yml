@@ -1,12 +1,14 @@
-traefik_version: "3.7.13"
+proxmox_host_ip: "192.168.1.50"
 
-
+#containers
 monitoring_host_ip: "192.168.1.63"
 vault_host_ip: "192.168.1.61"
 homepage_host_ip: "192.168.1.65"
 gateway_host_ip: "192.168.1.64"
-proxmox_host_ip: "192.168.1.50"
 couchdb_host_ip: "192.168.1.66"
 firefly_host_ip: "192.168.1.67"
 test_host_ip: "192.168.1.68"
 vikunja_host_ip: "192.168.1.69"
+
+
+traefik_version: "3.7.13"
