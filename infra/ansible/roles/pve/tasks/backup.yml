@@ -1,0 +1,101 @@
+
+- name: check whether nightly backup already exists
+  command: pvesh get /cluster/backup --output-format json
+  register: backup_jobs
+  changed_when: false
+
+- name: create nightly backup job
+  command: >
+    pvesh create /cluster/backup --id nightly --schedule 03:00
+    --storage local --vmid 102,103,301 --mode snapshot
+    --compress zstd --prune-backups keep-last=3 --enabled 1
+  when: "'nightly' not in backup_jobs.stdout"
+
+- name: check that nightly is up
+  command: pvesh get /cluster/backup --output-format json
+  register: all_backups
+  changed_when: false
+
+- name: assert that nightly is created
+  assert:
+    that: "'nightly' in all_backups.stdout"
+    
+
+- name: Fetch telegram bot secret from Vault
+  community.hashi_vault.vault_kv2_get:
+    url: "https://gateway.example-tailnet.ts.net:8200"
+    engine_mount_point: secret
+    path: telegram/app/backup-alert_bot
+    auth_method: approle
+    role_id: "{{ lookup('env', 'TF_VAR_vault_role_id') }}"
+    secret_id: "{{ lookup('env', 'TF_VAR_vault_secret_id') }}"
+  delegate_to: localhost
+  #variables on my mac
+  become: false
+  register: _telegramBot_secret
+  no_log: true
+#нельзя ставить "-" знак парсер ninja ломается
+
+- name: check whether "telegram" webhook already exists
+  command: pvesh get /cluster/notifications/endpoints/webhook --output-format json
+  register: webhooks_before
+  changed_when: false
+
+- name: create "telegram" webhook
+  command:
+    argv:
+      - pvesh
+      - create
+      - /cluster/notifications/endpoints/webhook
+      - --name
+      - telegram
+      - --method
+      - post
+      - --url
+      - !unsafe "https://api.telegram.org/bot{{ secrets.token }}/sendMessage"
+      - --header
+      - name=Content-Type,value=YXBwbGljYXRpb24vanNvbg==
+      - --body
+      - eyJjaGF0X2lkIjogIjAwMDAwMDAwMCIsICJ0ZXh0IjogInt7ZXNjYXBlIHRpdGxlfX0ifQ==
+      - --secret
+      - "name=token,value={{ _telegramBot_secret.secret.token | b64encode }}"
+  when: "'telegram' not in (webhooks_before.stdout | from_json | map(attribute='name') | list)"
+  no_log: true
+
+- name: check that "telegram" webhook is up
+  command: pvesh get /cluster/notifications/endpoints/webhook --output-format json
+  register: webhooks_after
+  changed_when: false
+
+- name: assert that "telegram" webhook is created
+  assert:
+    that: "'telegram' in (webhooks_after.stdout | from_json | map(attribute='name') | list)"
+
+
+- name: check whether "backup-to-telegram" matcher already exists
+  command: pvesh get /cluster/notifications/matchers --output-format json
+  register: matchers_before
+  changed_when: false
+
+- name: create "backup-to-telegram" matcher
+  command:
+    argv:
+      - pvesh
+      - create
+      - /cluster/notifications/matchers
+      - --name
+      - backup-to-telegram
+      - --match-field
+      - exact:type=vzdump
+      - --target
+      - telegram
+  when: "'backup-to-telegram' not in (matchers_before.stdout | from_json | map(attribute='name') | list)"
+
+- name: check that "backup-to-telegram" matcher is up
+  command: pvesh get /cluster/notifications/matchers --output-format json
+  register: matchers_after
+  changed_when: false
+
+- name: assert that "backup-to-telegram" matcher is created
+  assert:
+    that: "'backup-to-telegram' in (matchers_after.stdout | from_json | map(attribute='name') | list)"

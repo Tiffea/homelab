@@ -1,0 +1,35 @@
+- name: verify that firewall is enabled and running
+  systemd:
+    name: pve-firewall.service
+    state: started
+    enabled: true
+
+- name: get firewall settings output
+  command: pvesh get /cluster/firewall/options --output-format json
+  register: option_output
+  changed_when: false
+  
+- name: firewall up if turned off
+  command: pvesh set /cluster/firewall/options --policy_in DROP --enable 1
+  vars:
+    json_input: "{{ option_output.stdout | from_json }}"
+  when: >
+    (json_input.enable | default(0)) != 1
+    or (json_input.policy_in | default('DROP')) != 'DROP'
+  #if there is no such option consider it as $value
+
+- name: read firewall status
+  command: pve-firewall status
+  register: firewall_status
+  changed_when: false
+
+- name: assert that firewall is enabled and running
+  assert:
+    that: "'enabled/running' in firewall_status.stdout"
+
+
+
+
+
+
+    
