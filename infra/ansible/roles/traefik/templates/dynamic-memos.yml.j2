@@ -1,0 +1,14 @@
+http:
+  routers:
+    memos:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - memos
+      service: memos
+      tls: {}
+
+  services:
+    memos:
+      loadBalancer:
+        servers:
+          - url: "http://{{ memos_host_ip }}:5230"

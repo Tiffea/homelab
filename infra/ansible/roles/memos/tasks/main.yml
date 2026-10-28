@@ -1,0 +1,39 @@
+- name: import docker role before installation
+  import_role:
+    name: docker
+
+- name: create Memos app directory
+  file:
+    path: /opt/memos
+    state: directory
+    mode: '0755'
+
+- name: create Memos data directory
+  file:
+    path: /opt/memos/data
+    state: directory
+    owner: '10001'
+    mode: '0755'
+
+- name: deploy Memos docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: /opt/memos/docker-compose.yml
+    mode: '0644'
+
+- name: start Memos container
+  command: docker compose up -d
+  args:
+    chdir: /opt/memos
+  register: memos_up
+  changed_when: "'Started' in memos_up.stderr or 'Created' in memos_up.stderr or 'Recreated' in memos_up.stderr"
+
+- name: wait until Memos answers on its port
+  uri:
+    url: "http://127.0.0.1:5230/"
+    status_code: [200, 302]
+    follow_redirects: none
+  register: memos_health
+  until: memos_health.status in [200, 302]
+  retries: 30
+  delay: 5

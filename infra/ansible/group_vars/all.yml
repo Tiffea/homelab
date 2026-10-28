@@ -9,7 +9,7 @@ couchdb_host_ip: "192.168.1.66"
 firefly_host_ip: "192.168.1.67"
 test_host_ip: "192.168.1.68"
 vikunja_host_ip: "192.168.1.69"
-
+memos_host_ip: "192.168.1.70"
 
 traefik_version: "3.7.13"
 

@@ -1,0 +1,10 @@
+services:
+  memos:
+    image: neosmemo/memos:0.31.0
+    restart: always
+    ports:
+      - "5230:5230"
+    volumes:
+      - ./data:/var/opt/memos
+    environment:
+      MEMOS_INSTANCE_URL: "https://{{ gateway_fqdn }}:8083"

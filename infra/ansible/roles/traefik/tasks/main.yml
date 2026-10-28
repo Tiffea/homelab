@@ -131,6 +131,15 @@
     mode: '0640'
   notify: restart traefik
 
+- name: Deploy dynamic config for - memos
+  ansible.builtin.template:
+    src: dynamic-memos.yml.j2
+    dest: /etc/traefik/dynamic/memos.yml
+    owner: traefik
+    group: traefik
+    mode: '0640'
+  notify: restart traefik
+    
 - name: Deploy systemd unit
   ansible.builtin.template:
     src: traefik.service.j2
@@ -144,6 +153,3 @@
     name: traefik
     enabled: true
     state: started #not reloaded!
-
-
-    
