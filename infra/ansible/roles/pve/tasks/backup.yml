@@ -23,7 +23,7 @@
 
 - name: Fetch telegram bot secret from Vault
   community.hashi_vault.vault_kv2_get:
-    url: "https://gateway.example-tailnet.ts.net:8200"
+    url: "https://{{ gateway_fqdn }}:8200"
     engine_mount_point: secret
     path: telegram/app/backup-alert_bot
     auth_method: approle
@@ -56,7 +56,7 @@
       - --header
       - name=Content-Type,value=YXBwbGljYXRpb24vanNvbg==
       - --body
-      - eyJjaGF0X2lkIjogIjAwMDAwMDAwMCIsICJ0ZXh0IjogInt7ZXNjYXBlIHRpdGxlfX0ifQ==
+      - "{{ ('{\"chat_id\": \"' ~ telegram_chat_id ~ '\", \"text\": \"{{escape title}}\"}') | b64encode }}"
       - --secret
       - "name=token,value={{ _telegramBot_secret.secret.token | b64encode }}"
   when: "'telegram' not in (webhooks_before.stdout | from_json | map(attribute='name') | list)"

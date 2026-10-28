@@ -1,15 +1,15 @@
 - Приложения:
     - Firefly III:
         icon: firefly-iii.png
-        href: "https://gateway.example-tailnet.ts.net:8081"
+        href: "https://{{ gateway_fqdn }}:8081"
         description: Финансы
     - Vikunja:
         icon: vikunja.png
-        href: "https://gateway.example-tailnet.ts.net:8082"
+        href: "https://{{ gateway_fqdn }}:8082"
         description: планы/задачи
     - Grafana:
         icon: grafana.png
-        href: "https://gateway.example-tailnet.ts.net/grafana"
+        href: "https://{{ gateway_fqdn }}/grafana"
         description: Мониторинг
 - Инфраструктура:
     - Traefik:
@@ -55,5 +55,5 @@
                 format: bytes
     - Vault:
         icon: vault.png
-        href: "https://gateway.example-tailnet.ts.net:8200"
+        href: "https://{{ gateway_fqdn }}:8200"
         description: Секреты

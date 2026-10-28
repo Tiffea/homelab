@@ -6,7 +6,7 @@
 
 - name: Fetch healthcheck secret from Vault
   community.hashi_vault.vault_kv2_get:
-    url: "https://gateway.example-tailnet.ts.net:8200"
+    url: "https://{{ gateway_fqdn }}:8200"
     engine_mount_point: secret
     path: healthcheck/gateway
     auth_method: approle

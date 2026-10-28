@@ -9,7 +9,7 @@ services:
       - ./db:/app/vikunja/db
     environment:
       VIKUNJA_SERVICE_SECRET: "{{ vikunja_service_secret }}"
-      VIKUNJA_SERVICE_PUBLICURL: "https://gateway.example-tailnet.ts.net:8082"
+      VIKUNJA_SERVICE_PUBLICURL: "https://{{ gateway_fqdn }}:8082"
       VIKUNJA_DATABASE_TYPE: "sqlite"
       VIKUNJA_DATABASE_PATH: /app/vikunja/db/vikunja.db
 

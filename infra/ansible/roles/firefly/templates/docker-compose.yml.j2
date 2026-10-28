@@ -8,7 +8,7 @@ services:
       - "8080:8080"
     environment:
       APP_KEY: "{{ firefly_app_key }}"
-      APP_URL: "https://gateway.example-tailnet.ts.net:8081"
+      APP_URL: "https://{{ gateway_fqdn }}:8081"
       TRUSTED_PROXIES: "**"
       DB_CONNECTION: pgsql
       DB_HOST: db

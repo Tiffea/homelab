@@ -66,7 +66,7 @@
   ansible.builtin.lineinfile:
     path: /etc/grafana/grafana.ini
     regexp: '^;?root_url\s*='
-    line: "root_url = https://gateway.example-tailnet.ts.net/grafana/"
+    line: "root_url = https://{{ gateway_fqdn }}/grafana/"
     insertafter: '^\[server\]'
   notify: restart monitoring services
 

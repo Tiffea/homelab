@@ -4,7 +4,7 @@ services:
     container_name: homepage
     restart: unless-stopped
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: gateway.example-tailnet.ts.net
+      HOMEPAGE_ALLOWED_HOSTS: {{ gateway_fqdn }}
     ports:
       - "3000:3000"
     volumes:
