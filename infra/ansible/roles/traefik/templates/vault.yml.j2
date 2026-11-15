@@ -6,7 +6,11 @@ http:
       entryPoints:
         - vaultui
       service: vault
-      tls: {}
+      tls: 
+        certResolver: Tresolver
+        domains:
+          - main: "{{ gateway_fqdn }}"
+          
   services:
     vault:
       loadBalancer:

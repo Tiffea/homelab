@@ -33,6 +33,7 @@
   command: tailscale status --json
   register: ts_state
   changed_when: false #this part don't "change" anything so no need to show me it's state after deploy
+  check_mode: false
 #ts_state=output
 #
 - name: join tailnet
@@ -44,6 +45,13 @@
   command: tailscale status --json
   register: ts_status
   changed_when: false
+  check_mode: false
+
+- name: add traefik group to tailscale
+  template:
+    src: tailscaled.j2
+    dest: /etc/default/tailscaled
+  notify: restart tailscaled demon
 
 - name: ensure tailscale-certs dir exists
   file:

@@ -5,7 +5,10 @@ http:
       entryPoints:
         - couchdb
       service: couchdb
-      tls: {}
+      tls: 
+        certResolver: Tresolver
+        domains:
+          - main: "{{ gateway_fqdn }}"
 
   services:
     couchdb:

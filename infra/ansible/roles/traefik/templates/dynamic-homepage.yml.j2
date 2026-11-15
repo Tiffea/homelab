@@ -6,7 +6,10 @@ http:
         - web
         - websecure
       service: homepage
-      tls: {}
+      tls: 
+        certResolver: Tresolver
+        domains:
+          - main: "{{ gateway_fqdn }}"
 
   services:
     homepage:

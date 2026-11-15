@@ -5,7 +5,10 @@ http:
       entryPoints:
         - vikunja
       service: vikunja
-      tls: {}
+      tls: 
+        certResolver: Tresolver
+        domains:
+          - main: "{{ gateway_fqdn }}"
 
   services:
     vikunja:

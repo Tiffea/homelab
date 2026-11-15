@@ -3,3 +3,9 @@
     name: healthcheck.timer
     state: restarted
     daemon_reload: true
+    # == for unit file changes
+
+- name: restart tailscaled demon
+  systemd:
+    name: tailscaled.service
+    state: restarted
