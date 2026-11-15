@@ -12,7 +12,7 @@ terraform {
 }
 
 provider "vault" {
-  address = "https://${var.gateway_fqdn}:8200"
+  address          = "https://${var.gateway_fqdn}:8200"
   skip_child_token = true
 
   auth_login {

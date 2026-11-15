@@ -1,9 +1,9 @@
 resource "proxmox_virtual_environment_container" "homepage" {
   provider = proxmox.root_session
   #use root login when authorization
-  node_name = "pve"
-  vm_id     = 999
-  started = true
+  node_name    = "pve"
+  vm_id        = 999
+  started      = true
   unprivileged = true
 
   features {

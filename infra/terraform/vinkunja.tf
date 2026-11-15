@@ -11,7 +11,7 @@ resource "proxmox_virtual_environment_container" "vikunja" {
   #docker need nesting to work
   operating_system {
     template_file_id = "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst"
-    type              = "debian"
+    type             = "debian"
   }
 
   cpu {

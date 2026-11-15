@@ -3,7 +3,7 @@ resource "proxmox_virtual_environment_container" "monitoring" {
   node_name    = "pve"
   unprivileged = true
   started      = true
-  vm_id     = 302
+  vm_id        = 302
   initialization {
     hostname = "monitoring"
 
@@ -21,7 +21,7 @@ resource "proxmox_virtual_environment_container" "monitoring" {
       keys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM6zSD9zTOD11DJyHo59fSJiw4oVEZG99gWKo5Pobehb ansible-homelab"]
     }
 
-  } 
+  }
 
   network_interface {
     name   = "eth0"

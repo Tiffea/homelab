@@ -5,7 +5,10 @@ http:
       entryPoints:
         - memos
       service: memos
-      tls: {}
+      tls: 
+        certResolver: Tresolver
+        domains:
+          - main: "{{ gateway_fqdn }}"
 
   services:
     memos:

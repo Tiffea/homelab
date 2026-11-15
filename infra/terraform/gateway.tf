@@ -1,16 +1,15 @@
 
 resource "proxmox_virtual_environment_container" "gateway" {
-  provider = proxmox.root_session
-  node_name    = "pve"
-  unprivileged = true
-  started      = true
-  vm_id     = 304
-
+  provider      = proxmox.root_session
+  node_name     = "pve"
+  unprivileged  = true
+  started       = true
+  vm_id         = 304
+  start_on_boot = true
   lifecycle {
     ignore_changes = [device_passthrough]
   }
-  #for ???
-  
+
   initialization {
     hostname = "gateway"
 
@@ -28,7 +27,7 @@ resource "proxmox_virtual_environment_container" "gateway" {
       keys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM6zSD9zTOD11DJyHo59fSJiw4oVEZG99gWKo5Pobehb ansible-homelab"]
     }
 
-  } 
+  }
   network_interface {
     name   = "eth0"
     bridge = "vmbr0"
@@ -51,5 +50,11 @@ resource "proxmox_virtual_environment_container" "gateway" {
     template_file_id = "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst"
     type             = "debian"
   }
+
+  startup {
+    order    = "1"
+    up_delay = "15"
+  }
+
 }
 
