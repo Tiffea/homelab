@@ -4,6 +4,7 @@ resource "proxmox_virtual_environment_container" "monitoring" {
   unprivileged = true
   started      = true
   vm_id        = 302
+  tags         = ["system"]
   initialization {
     hostname = "monitoring"
 

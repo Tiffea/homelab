@@ -4,7 +4,7 @@ resource "proxmox_virtual_environment_container" "test" {
   unprivileged = true
   started      = true
   vm_id        = 101
-
+  tags         = ["lab"]
   initialization {
     hostname = "test"
 

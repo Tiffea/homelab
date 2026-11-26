@@ -2,6 +2,7 @@ resource "proxmox_virtual_environment_container" "couchdb" {
   provider  = proxmox.root_session
   node_name = "pve"
   vm_id     = 401
+  tags      = ["system"]
 
   unprivileged = true
 
@@ -13,6 +14,7 @@ resource "proxmox_virtual_environment_container" "couchdb" {
   operating_system {
     template_file_id = "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst"
     type             = "debian"
+
   }
 
   cpu {

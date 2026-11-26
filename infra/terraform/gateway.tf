@@ -6,6 +6,7 @@ resource "proxmox_virtual_environment_container" "gateway" {
   started       = true
   vm_id         = 304
   start_on_boot = true
+  tags          = ["system"]
   lifecycle {
     ignore_changes = [device_passthrough]
   }

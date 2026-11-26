@@ -28,6 +28,11 @@ provider "proxmox" {
   endpoint  = "https://100.120.230.87:8006/"
   api_token = ephemeral.vault_kv_secret_v2.proxmox.data["api_token"]
   insecure  = true
+
+  ssh {
+    agent    = true
+    username = "root"
+  }
 }
 
 provider "proxmox" {

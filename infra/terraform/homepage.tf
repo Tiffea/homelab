@@ -5,6 +5,7 @@ resource "proxmox_virtual_environment_container" "homepage" {
   vm_id        = 999
   started      = true
   unprivileged = true
+  tags         = ["app"]
 
   features {
     nesting = true

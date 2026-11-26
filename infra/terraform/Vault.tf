@@ -5,6 +5,7 @@ resource "proxmox_virtual_environment_container" "vault" {
   started       = true
   vm_id         = 301
   start_on_boot = true
+  tags          = ["system"]
 
   initialization {
     hostname = "vault"
