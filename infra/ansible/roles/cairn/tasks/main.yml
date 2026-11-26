@@ -1,0 +1,48 @@
+- name: import docker role before installation
+  import_role:
+    name: docker
+
+- name: install git
+  apt:
+    name: git
+    state: present
+
+- name: clone Cairn repository
+  git:
+    repo: https://github.com/Tiffea/cairn.git
+    dest: /opt/cairn/app
+    version: "{{ cairn_version }}"
+  register: cairn_repo
+
+- name: create Cairn data and backup directories
+  file:
+    path: "/opt/cairn/{{ item }}"
+    state: directory
+    owner: '1000'
+    group: '1000'
+    mode: '0755'
+  loop:
+    - data
+    - backups
+
+- name: deploy Cairn .env file
+  template:
+    src: env.j2
+    dest: /opt/cairn/app/.env
+    mode: '0644'
+
+- name: build and start Cairn containers
+  command: docker compose up -d --build
+  args:
+    chdir: /opt/cairn/app
+  register: cairn_up
+  changed_when: "'Started' in cairn_up.stderr or 'Created' in cairn_up.stderr or 'Recreated' in cairn_up.stderr"
+
+- name: wait until Cairn answers on its port
+  uri:
+    url: "http://{{ cairn_host_ip }}:8000/api/health"
+    status_code: 200
+  register: cairn_health
+  until: cairn_health.status == 200
+  retries: 30
+  delay: 5

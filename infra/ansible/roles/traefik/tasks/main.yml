@@ -139,6 +139,15 @@
     group: traefik
     mode: '0640'
   notify: restart traefik
+
+- name: Deploy dynamic config for - cairn
+  ansible.builtin.template:
+    src: dynamic-cairn.yml.j2
+    dest: /etc/traefik/dynamic/cairn.yml
+    owner: traefik
+    group: traefik
+    mode: '0640'
+  notify: restart traefik
     
 - name: Deploy systemd unit
   ansible.builtin.template:

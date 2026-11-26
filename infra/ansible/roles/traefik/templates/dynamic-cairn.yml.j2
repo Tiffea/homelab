@@ -1,0 +1,17 @@
+http:
+  routers:
+    cairn:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - cairn
+      service: cairn
+      tls:
+        certResolver: Tresolver
+        domains:
+          - main: "{{ gateway_fqdn }}"
+
+  services:
+    cairn:
+      loadBalancer:
+        servers:
+          - url: "http://{{ cairn_host_ip }}:8000"

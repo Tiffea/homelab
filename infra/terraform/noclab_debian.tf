@@ -22,6 +22,7 @@ resource "proxmox_virtual_environment_download_file" "debian13_cloud" {
   content_type = "iso"
   url          = "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2"
   file_name    = "debian-13-genericcloud-amd64.img"
+  overwrite    = false
 }
 
 resource "proxmox_virtual_environment_vm" "noclab" {
