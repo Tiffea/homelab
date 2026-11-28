@@ -15,8 +15,8 @@ services:
 
 
 
-# я решил пока оставить sqlite как бд. Пока я один так проше.
-# volume есть для файлов и для бд. Их реальное местоположение на сервере opt/vikunja/*
-# 
-# vikunja.db - path ищет этот файл или создает его в месте указаным от корня в VIKUNJA_DATABASE_PATH
-# ведет к db - смонтированной папке в на сервере
+# SQLite for now: simpler while I'm the only user.
+# Volumes hold files and the database; on the server they live in /opt/vikunja/*
+#
+# VIKUNJA_DATABASE_PATH points to vikunja.db (created if missing)
+# inside the mounted db folder on the server

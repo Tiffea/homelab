@@ -34,7 +34,7 @@
   become: false
   register: _telegramBot_secret
   no_log: true
-#нельзя ставить "-" знак парсер ninja ломается
+# no "-" sign here: it breaks the Jinja parser
 
 - name: check whether "telegram" webhook already exists
   command: pvesh get /cluster/notifications/endpoints/webhook --output-format json
