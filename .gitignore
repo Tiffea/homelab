@@ -13,3 +13,5 @@ accounts.json
 __pycache__/
 
 
+max_import.py
+accounts.example.json
