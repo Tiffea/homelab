@@ -2,7 +2,7 @@ resource "proxmox_virtual_environment_container" "vikunja" {
   provider  = proxmox.root_session
   node_name = "pve"
   vm_id     = 103
-  tags      = ["app"]
+  tags      = ["app","docker"]
 
   unprivileged = true
 

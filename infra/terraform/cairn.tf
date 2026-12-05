@@ -2,7 +2,7 @@ resource "proxmox_virtual_environment_container" "cairn" {
   provider  = proxmox.root_session
   node_name = "pve"
   vm_id     = 105
-  tags      = ["app"]
+  tags      = ["app","docker"]
 
   unprivileged = true
 
