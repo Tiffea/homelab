@@ -8,7 +8,7 @@ table inet filter {
         type filter hook input priority filter; policy accept;
 
         iifname "lo" accept
-        ip saddr {{ gateway_host_ip }} tcp dport 8200 accept
+        ip saddr { {{ gateway_host_ip }}, {{ monitoring_host_ip }} } tcp dport 8200 accept
         tcp dport 8200 drop
     }
 

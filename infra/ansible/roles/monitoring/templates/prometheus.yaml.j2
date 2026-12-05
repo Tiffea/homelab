@@ -6,5 +6,14 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets: ['192.168.1.61:9100', '192.168.1.63:9100', '192.168.1.64:9100']
+  - job_name: 'cadvisor'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['192.168.1.69:8080']
 
-
+  - job_name: 'vault'
+    metrics_path: /v1/sys/metrics
+    params:
+      format: ['prometheus']
+    static_configs:
+      - targets: ['192.168.1.61:8200']

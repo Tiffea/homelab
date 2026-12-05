@@ -13,6 +13,3 @@
   loop:
     - grafana-server
     - prometheus
-
-
-##### They are used one by one 
