@@ -42,7 +42,7 @@
     dest: /opt/vikunja/docker-compose.yml
     mode: '0600'
 
-- name: Start Vikunja container
+- name: Start Vikunja containers
   ansible.builtin.command: docker compose up -d
   args:
     chdir: /opt/vikunja #dir to start
