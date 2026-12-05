@@ -1,0 +1,4 @@
+- name: dockerd restart
+  systemd: 
+    name: docker
+    state: restarted

@@ -40,6 +40,13 @@
     state: present
     update_cache: true
 
+- name: config log rotation in json
+  template:
+    src: daemon.json.j2
+    dest: /etc/docker/daemon.json
+    validate: dockerd --validate --config-file=%s
+  notify: dockerd restart
+
 - name: Enable and start Docker
   systemd:
     name: docker
