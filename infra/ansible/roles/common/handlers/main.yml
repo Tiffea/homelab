@@ -3,3 +3,9 @@
   systemd:
     name: promtail
     state: restarted
+
+- name: restart and enable alloy
+  systemd:
+    name: alloy
+    state: restarted
+    enabled: true

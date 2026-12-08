@@ -24,6 +24,20 @@
     enabled: true
     state: started
 
+#allow config
+
+- name: install alloy 
+  apt:
+    name: alloy
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: set config for alloy
+  template:
+    src: config.alloy.j2
+    dest: /etc/alloy/config.alloy
+  notify: restart and enable alloy
 
 #promtail configuration tasks for each host
 - name: install promtail
