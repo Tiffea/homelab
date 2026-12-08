@@ -38,31 +38,3 @@
     src: config.alloy.j2
     dest: /etc/alloy/config.alloy
   notify: restart and enable alloy
-
-#promtail removal: replaced by alloy
-- name: disable and stop promtail
-  systemd:
-    name: promtail
-    enabled: false
-    state: stopped
-
-- name: uninstall promtail
-  apt:
-    name: promtail
-    state: absent
-    purge: true
-
-- name: remove promtail state directory
-  file:
-    path: /var/lib/promtail
-    state: absent
-
-- name: remove promtail user
-  user:
-    name: promtail
-    state: absent
-
-- name: remove promtail group
-  group:
-    name: promtail
-    state: absent
