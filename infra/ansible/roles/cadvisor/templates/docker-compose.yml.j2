@@ -1,0 +1,22 @@
+services:
+  cadvisor:
+      image: ghcr.io/google/cadvisor:v0.61.1
+      ports:
+        - "{{ cadvisor_port }}:8080"
+      command:
+        - --docker_only=true
+        - --housekeeping_interval=15s
+        - --store_container_labels=false
+        - --disable_metrics=advtcp,cpu_topology,cpuset,hugetlb,memory_numa,process,referenced_memory,resctrl,sched,tcp,udp,disk,percpu
+      volumes:
+        - /:/rootfs:ro
+        - /sys:/sys:ro
+        - /var/lib/docker:/var/lib/docker:ro
+        - /var/run:/var/run:ro
+      restart: always
+      deploy:
+        resources:
+          limits:
+            memory: {{ cadvisor_mem_limit }}
+            cpus: {{ cadvisor_cpus }}
+      

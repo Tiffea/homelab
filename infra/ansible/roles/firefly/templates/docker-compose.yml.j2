@@ -2,6 +2,11 @@ services:
   firefly:
     image: fireflyiii/core:version-6.7.6
     restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+          cpus: "0.8"
     depends_on:
       - db
     ports:
@@ -22,6 +27,11 @@ services:
   db:
     image: postgres:15
     restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
     environment:
       POSTGRES_DB: firefly
       POSTGRES_USER: firefly

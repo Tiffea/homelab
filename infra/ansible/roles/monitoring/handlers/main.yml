@@ -13,3 +13,8 @@
   loop:
     - grafana-server
     - prometheus
+
+- name: restart loki
+  systemd:
+    name: loki
+    state: restarted

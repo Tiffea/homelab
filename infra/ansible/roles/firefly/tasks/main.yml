@@ -1,7 +1,7 @@
 - name: import docker role before instalation
   import_role:
     name: docker
-  
+
 - name: Create Firefly app directory
   ansible.builtin.file:
     path: /opt/firefly

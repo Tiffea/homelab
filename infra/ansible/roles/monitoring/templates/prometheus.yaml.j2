@@ -5,12 +5,14 @@ scrape_configs:
   - job_name: 'nodes'
     metrics_path: /metrics
     static_configs:
-      - targets: ['192.168.1.61:9100', '192.168.1.63:9100', '192.168.1.64:9100']
+      - targets: {{ node_targets | to_json }}
   - job_name: 'cadvisor'
     metrics_path: /metrics
     static_configs:
-      - targets: ['192.168.1.69:8080']
-
+      - targets: {{ cadvisor_targets | to_json }}
+      
+# ['192.168.1.69:8085','192.168.1.65:8080', ]
+# не могу нормально поставить j2 формат не хочет принимать
   - job_name: 'vault'
     metrics_path: /v1/sys/metrics
     params:

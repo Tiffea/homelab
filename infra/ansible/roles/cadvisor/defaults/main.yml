@@ -1,0 +1,3 @@
+cadvisor_mem_limit: 128M
+cadvisor_cpus: "0.5"
+cadvisor_port: 8080

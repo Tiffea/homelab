@@ -1,7 +1,7 @@
 - name: import docker role before instalation
   import_role:
     name: docker
-  
+
 - name: create Vikunja directory
   file:
     path: /opt/vikunja

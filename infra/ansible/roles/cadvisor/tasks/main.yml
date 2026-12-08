@@ -1,0 +1,27 @@
+- name: create directory for cadvisor container config
+  file:
+    path: /opt/cadvisor
+    state: directory
+
+- name: copy template 
+  template:
+    src: docker-compose.yml.j2
+    dest: /opt/cadvisor/docker-compose.yml
+
+
+- name: Start cAdvisor container
+  command: docker compose up -d
+  args:
+    chdir: /opt/cadvisor
+  register: advisor_up
+  changed_when: "'Started' in advisor_up.stderr or 'Created' in advisor_up.stderr or 'Recreated' in advisor_up.stderr"
+
+- name: Wait until cAdvisor answers on its port
+  uri:
+    url: "http://127.0.0.1:{{ cadvisor_port }}/healthz"
+    status_code: 200
+  register: advisor_health
+  until: advisor_health.status in [200, 302]
+  retries: 30
+  delay: 5
+  

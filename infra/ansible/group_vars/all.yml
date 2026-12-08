@@ -1,6 +1,6 @@
-proxmox_host_ip: "192.168.1.50"
 
-#containers
+#lxc ips
+proxmox_host_ip: "192.168.1.50"
 monitoring_host_ip: "192.168.1.63"
 vault_host_ip: "192.168.1.61"
 homepage_host_ip: "192.168.1.65"
@@ -12,9 +12,30 @@ vikunja_host_ip: "192.168.1.69"
 memos_host_ip: "192.168.1.70"
 cairn_host_ip: "192.168.1.71"
 
+cadvisor_targets:
+  - "{{ homepage_host_ip }}:{{ hostvars[homepage_host_ip].cadvisor_port | default(8080) }}"
+  - "{{ firefly_host_ip }}:{{ hostvars[firefly_host_ip].cadvisor_port | default(8080) }}"
+  - "{{ vikunja_host_ip }}:{{ hostvars[vikunja_host_ip].cadvisor_port | default(8080) }}"
+  - "{{ memos_host_ip }}:{{ hostvars[memos_host_ip].cadvisor_port | default(8080) }}"
+  - "{{ cairn_host_ip }}:{{ hostvars[cairn_host_ip].cadvisor_port | default(8080) }}"
+node_targets:
+  - "{{ monitoring_host_ip }}:9100"
+  - "{{ vault_host_ip }}:9100"
+  - "{{ homepage_host_ip }}:9100"
+  - "{{ gateway_host_ip }}:9100"
+  - "{{ couchdb_host_ip }}:9100"
+  - "{{ firefly_host_ip }}:9100"
+  - "{{ vikunja_host_ip }}:9100"
+  - "{{ memos_host_ip }}:9100"
+  - "{{ cairn_host_ip }}:9100"
+# cairn нужно принимать прямой трафик от адреса мониторинга или не получится получать метрики
+# у других контейнеров нет лимитов по этому они дают инфинити на promQL запрос
+# надо наднять mem limit у adviser на firefly✅
+#other
 cairn_version: "main"
-
 traefik_version: "3.7.13"
 
 gateway_fqdn: "{{ lookup('env', 'GATEWAY_FQDN') }}"
+#uniq tsnet
 telegram_chat_id: "{{ lookup('env', 'TELEGRAM_CHAT_ID') }}"
+#for tg bots

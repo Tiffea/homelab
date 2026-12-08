@@ -14,4 +14,4 @@ scrape_configs:
       max_age: 12h
       labels:
         job: systemd-journal
-        host: "{{ inventory_hostname }}"
+        host: "{{ ansible_hostname }}"

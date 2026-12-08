@@ -43,6 +43,15 @@
     - grafana-server
     - prometheus
 
+- name: deploy loki config file
+  template:
+    src: loki-config.yaml.j2
+    dest: /etc/loki/config.yml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart loki
+
 - name: relax mount/user-namespace hardening unsupported in unprivileged non-nested LXC
   template:
     src: systemd-hardening-override.conf.j2

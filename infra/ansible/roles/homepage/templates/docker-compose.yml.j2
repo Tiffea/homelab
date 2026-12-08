@@ -3,6 +3,11 @@ services:
     image: ghcr.io/gethomepage/homepage:latest
     container_name: homepage
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
     environment:
       HOMEPAGE_ALLOWED_HOSTS: {{ gateway_fqdn }}
     ports:
