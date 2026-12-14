@@ -20,15 +20,26 @@ cadvisor_targets:
   - "{{ memos_host_ip }}:{{ hostvars[memos_host_ip].cadvisor_port | default(8080) }}"
   - "{{ cairn_host_ip }}:{{ hostvars[cairn_host_ip].cadvisor_port | default(8080) }}"
 node_targets:
-  - "{{ monitoring_host_ip }}:9100"
-  - "{{ vault_host_ip }}:9100"
-  - "{{ homepage_host_ip }}:9100"
-  - "{{ gateway_host_ip }}:9100"
-  - "{{ couchdb_host_ip }}:9100"
-  - "{{ firefly_host_ip }}:9100"
-  - "{{ vikunja_host_ip }}:9100"
-  - "{{ memos_host_ip }}:9100"
-  - "{{ cairn_host_ip }}:9100"
+  - host: monitoring
+    ip: "{{ monitoring_host_ip }}"
+  - host: vault
+    ip: "{{ vault_host_ip }}"
+  - host: homepage
+    ip: "{{ homepage_host_ip }}"
+  - host: gateway
+    ip: "{{ gateway_host_ip }}"
+  - host: couchdb
+    ip: "{{ couchdb_host_ip }}"
+  - host: firefly
+    ip: "{{ firefly_host_ip }}"
+  - host: vikunja
+    ip: "{{ vikunja_host_ip }}"
+  - host: memos
+    ip: "{{ memos_host_ip }}"
+  - host: cairn
+    ip: "{{ cairn_host_ip }}"
+  - host: immich
+    ip: "{{ immich_host_ip }}"
 # cairn нужно принимать прямой трафик от адреса мониторинга или не получится получать метрики
 # у других контейнеров нет лимитов по этому они дают инфинити на promQL запрос
 # надо наднять mem limit у adviser на firefly✅

@@ -5,7 +5,11 @@ scrape_configs:
   - job_name: 'nodes'
     metrics_path: /metrics
     static_configs:
-      - targets: {{ node_targets | to_json }}
+{% for t in node_targets %}
+        - targets: ["{{ t.ip }}:9100"]
+          labels:
+            host: "{{ t.host }}"
+{% endfor %}
   - job_name: 'cadvisor'
     metrics_path: /metrics
     static_configs:
