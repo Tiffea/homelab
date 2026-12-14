@@ -15,6 +15,11 @@ entryPoints:
     address: ":8083"
   cairn:
     address: ":8084"
+  immich:
+    address: ":8085"
+    transport:
+      respondingTimeouts:
+        readTimeout: 3600s
 
 certificatesResolvers:
   Tresolver:

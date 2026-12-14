@@ -148,6 +148,15 @@
     group: traefik
     mode: '0640'
   notify: restart traefik
+
+- name: Deploy dynamic config for - immich
+  ansible.builtin.template:
+    src: dynamic-immich.yml.j2
+    dest: /etc/traefik/dynamic/immich.yml
+    owner: traefik
+    group: traefik
+    mode: '0640'
+  notify: restart traefik
     
 - name: Deploy systemd unit
   ansible.builtin.template:

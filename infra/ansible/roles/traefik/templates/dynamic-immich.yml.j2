@@ -1,0 +1,17 @@
+http:
+  routers:
+    immich:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - immich
+      service: immich
+      tls:
+        certResolver: Tresolver
+        domains:
+          - main: "{{ gateway_fqdn }}"
+
+  services:
+    immich:
+      loadBalancer:
+        servers:
+          - url: "http://{{ immich_host_ip }}:2283"

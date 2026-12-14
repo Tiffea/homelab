@@ -1,0 +1,7 @@
+immich_data_disk: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+immich_data_label: immich-data
+immich_data_path: /srv/immich
+immich_app_dir: /opt/immich
+immich_version: v3.4.2
+immich_restic_repository: "s3:https://s3.eu-central-003.backblazeb2.com/immich-backup5454"
+immich_restic_keep: "--keep-daily 7 --keep-weekly 4 --keep-monthly 6"

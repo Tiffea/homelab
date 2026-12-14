@@ -1,0 +1,155 @@
+- name: create ext4 filesystem on library disk
+  filesystem:
+    dev: "{{ immich_data_disk }}"
+    fstype: ext4
+    opts: "-L {{ immich_data_label }}"
+
+- name: mount library disk
+  mount:
+    path: "{{ immich_data_path }}"
+    src: "LABEL={{ immich_data_label }}"
+    fstype: ext4
+    opts: defaults,nofail
+    state: mounted
+
+- name: import docker role before installation
+  import_role:
+    name: docker
+
+- name: create Immich app directory
+  file:
+    path: "{{ immich_app_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: create Immich library directory
+  file:
+    path: "{{ immich_data_path }}/library"
+    state: directory
+    mode: '0755'
+
+- name: fetch Immich secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    url: "https://{{ gateway_fqdn }}:8200"
+    engine_mount_point: secret
+    path: immich/app
+    auth_method: approle
+    role_id: "{{ lookup('env', 'TF_VAR_vault_role_id') }}"
+    secret_id: "{{ lookup('env', 'TF_VAR_vault_secret_id') }}"
+  delegate_to: localhost
+  become: false
+  register: _immich_secret
+  no_log: true
+
+- name: set facts with Immich secrets
+  set_fact:
+    immich_db_password: "{{ _immich_secret.data.data.DB_PASSWORD }}"
+  no_log: true
+
+- name: deploy Immich env file
+  template:
+    src: env.j2
+    dest: "{{ immich_app_dir }}/.env"
+    mode: '0600'
+
+- name: deploy Immich docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ immich_app_dir }}/docker-compose.yml"
+    mode: '0644'
+
+- name: start Immich containers
+  command: docker compose up -d
+  args:
+    chdir: "{{ immich_app_dir }}"
+  register: immich_up
+  changed_when: "'Started' in immich_up.stderr or 'Created' in immich_up.stderr or 'Recreated' in immich_up.stderr"
+
+- name: wait until Immich answers on its port
+  uri:
+    url: "http://127.0.0.1:2283/api/server/ping"
+    status_code: 200
+  register: immich_health
+  until: immich_health.status == 200
+  retries: 60
+  delay: 5
+
+- name: install restic
+  apt:
+    name: restic
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: fetch restic secrets from Vault
+  community.hashi_vault.vault_kv2_get:
+    url: "https://{{ gateway_fqdn }}:8200"
+    engine_mount_point: secret
+    path: immich/restic
+    auth_method: approle
+    role_id: "{{ lookup('env', 'TF_VAR_vault_role_id') }}"
+    secret_id: "{{ lookup('env', 'TF_VAR_vault_secret_id') }}"
+  delegate_to: localhost
+  become: false
+  register: _restic_secret
+  no_log: true
+
+- name: set facts with restic secrets
+  set_fact:
+    immich_restic_password: "{{ _restic_secret.data.data.RESTIC_PASSWORD }}"
+    immich_b2_key_id: "{{ _restic_secret.data.data.B2_KEY_ID }}"
+    immich_b2_app_key: "{{ _restic_secret.data.data.B2_APP_KEY }}"
+  no_log: true
+
+- name: create restic config directory
+  file:
+    path: /etc/restic
+    state: directory
+    mode: '0700'
+
+- name: deploy restic env file
+  template:
+    src: restic.env.j2
+    dest: /etc/restic/immich.env
+    mode: '0600'
+
+- name: check whether restic repository exists
+  command: restic cat config
+  environment:
+    RESTIC_REPOSITORY: "{{ immich_restic_repository }}"
+    RESTIC_PASSWORD: "{{ immich_restic_password }}"
+    AWS_ACCESS_KEY_ID: "{{ immich_b2_key_id }}"
+    AWS_SECRET_ACCESS_KEY: "{{ immich_b2_app_key }}"
+  register: restic_repo
+  changed_when: false
+  failed_when: false
+  no_log: true
+
+- name: initialize restic repository
+  command: restic init
+  environment:
+    RESTIC_REPOSITORY: "{{ immich_restic_repository }}"
+    RESTIC_PASSWORD: "{{ immich_restic_password }}"
+    AWS_ACCESS_KEY_ID: "{{ immich_b2_key_id }}"
+    AWS_SECRET_ACCESS_KEY: "{{ immich_b2_app_key }}"
+  when: restic_repo.rc != 0
+  no_log: true
+
+- name: deploy restic systemd units
+  template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: '0644'
+  loop:
+    - restic-immich.service
+    - restic-immich.timer
+  notify: reload systemd
+
+- name: apply systemd changes now
+  meta: flush_handlers
+
+- name: enable restic timer
+  systemd:
+    name: restic-immich.timer
+    enabled: true
+    state: started

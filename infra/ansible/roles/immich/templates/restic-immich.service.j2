@@ -1,0 +1,12 @@
+[Unit]
+Description=restic backup of Immich library to B2
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/restic/immich.env
+ExecStart=/usr/bin/restic backup --tag immich {{ immich_data_path }}/library
+ExecStartPost=/usr/bin/restic forget --tag immich {{ immich_restic_keep }} --prune
+Nice=10
+IOSchedulingClass=idle
