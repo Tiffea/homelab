@@ -2,3 +2,8 @@
   systemd: 
     name: docker
     state: restarted
+
+- name: restart alloy
+  systemd:
+    name: alloy
+    state: restarted

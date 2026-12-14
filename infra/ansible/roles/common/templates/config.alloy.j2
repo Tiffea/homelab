@@ -19,7 +19,7 @@ loki.relabel "journal" {
 loki.source.journal "journald" {
   forward_to    = [loki.write.loki.receiver]
   relabel_rules = loki.relabel.journal.rules
-    labels        = { host = "{{ ansible_facts['hostname'] }}" }
+  labels        = { host = "{{ ansible_facts['hostname'] }}" }
 }
 
 loki.write "loki" {
@@ -27,3 +27,26 @@ loki.write "loki" {
     url = "http://{{ monitoring_host_ip }}:3100/loki/api/v1/push"
   }
 }
+
+{% if 'docker_hosts' in group_names %}
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.containers.targets
+  relabel_rules = discovery.relabel.containers.rules
+  labels        = { host = "{{ ansible_facts['hostname'] }}" }
+  forward_to    = [loki.write.loki.receiver]
+}
+{% endif %}
