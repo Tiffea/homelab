@@ -171,3 +171,26 @@
     name: traefik
     enabled: true
     state: started #not reloaded!
+
+
+- name: Install certificate renewal script
+  ansible.builtin.template:
+    src: renew-gateway-cert.sh.j2
+    dest: /usr/local/sbin/renew-gateway-cert
+    mode: '0755'
+
+- name: Install certificate renewal units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: '0644'
+  loop:
+    - renew-gateway-cert.service
+    - renew-gateway-cert.timer
+
+- name: Enable certificate renewal timer
+  ansible.builtin.systemd:
+    name: renew-gateway-cert.timer
+    enabled: true
+    state: started
+    daemon_reload: true

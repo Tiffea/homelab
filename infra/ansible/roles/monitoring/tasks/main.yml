@@ -86,3 +86,15 @@
     line: "serve_from_sub_path = true"
     insertafter: '^\[server\]'
   notify: restart monitoring services
+
+- name: install blackbox exporter
+  apt:
+    name: prometheus-blackbox-exporter
+    state: present
+
+- name: add blackbox exporter config
+  template:
+    src: blackbox.yml.j2
+    dest: /etc/prometheus/blackbox.yml
+    mode: '0644'
+  notify: restart blackbox exporter

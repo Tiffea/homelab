@@ -1,0 +1,9 @@
+[Unit]
+Description=Renew Tailscale TLS cert for TLS
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/renew-gateway-cert

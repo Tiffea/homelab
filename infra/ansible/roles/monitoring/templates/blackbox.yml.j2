@@ -1,0 +1,9 @@
+modules:
+  tls_cert:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      tls: true
+      tls_config:
+        server_name: "{{ gateway_fqdn }}"
+        insecure_skip_verify: true

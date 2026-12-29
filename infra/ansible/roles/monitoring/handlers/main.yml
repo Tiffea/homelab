@@ -18,3 +18,9 @@
   systemd:
     name: loki
     state: restarted
+
+- name: restart blackbox exporter
+  systemd:
+    name: prometheus-blackbox-exporter
+    state: restarted
+    enabled: true
